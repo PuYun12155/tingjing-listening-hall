@@ -1,0 +1,23 @@
+const { chromium } = require('playwright'); const fs=require('fs');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const page=await browser.newPage({viewport:{width:1000,height:900},acceptDownloads:true});
+ const errors=[]; page.on('console',m=>{if(m.type()==='error')errors.push(m.text())}); page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));
+ await page.goto('file://'+process.cwd()+'/dist/听境-高考听力考场模拟器.html'); await page.waitForTimeout(300);
+ await page.setInputFiles('#fileInput',['/tmp/one.wav','/tmp/two.wav','/tmp/three.wav']);
+ await page.waitForFunction(()=>!document.querySelector('#workspace').hidden,{timeout:15000}); await page.waitForTimeout(1800);
+ await page.click('#batchAllBtn'); await page.waitForTimeout(300);
+ console.log('title',await page.locator('#modalTitle').textContent());
+ console.log('summary',await page.locator('.export-summary').textContent());
+ console.log('save hidden',await page.locator('#exportSaveLink').isHidden());
+ await page.screenshot({path:'shots/batch-export-modal.png'});
+ await page.click('#exportStartBtn');
+ await page.waitForFunction(()=>!document.querySelector('#exportSaveLink').hidden,{timeout:120000});
+ console.log('result title',await page.locator('#exportResultTitle').textContent(),'text',await page.locator('#exportResultText').textContent(),'saveText',await page.locator('#exportSaveLink').textContent());
+ console.log('start text',await page.locator('#exportStartBtn').textContent());
+ await page.screenshot({path:'shots/batch-export-done.png'});
+ const dlP=page.waitForEvent('download'); await page.click('#exportSaveLink'); const dl=await dlP; await dl.saveAs('/tmp/batch-out.zip');
+ console.log('download',dl.suggestedFilename(),fs.statSync('/tmp/batch-out.zip').size);
+ console.log('errors',errors);
+ await browser.close();
+})();

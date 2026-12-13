@@ -1,0 +1,40 @@
+const { chromium, devices } = require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ let page=await browser.newPage({viewport:{width:1280,height:960}});
+ await page.goto('file://'+process.cwd()+'/dist/听境-高考听力考场模拟器.html');
+ await page.waitForTimeout(500);
+ await page.click('#demoBtn');
+ await page.waitForFunction(()=>!document.querySelector('#workspace').hidden,{timeout:15000});
+ await page.waitForTimeout(2200);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.waitForTimeout(800);
+ await page.screenshot({path:'shots/desktop-workspace-v2.png'});
+ await page.evaluate(()=>window.scrollTo(0,700));
+ await page.waitForTimeout(500);
+ await page.screenshot({path:'shots/desktop-scrolled-v2.png'});
+ await page.close();
+
+ page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
+ await page.goto('file://'+process.cwd()+'/dist/听境-高考听力考场模拟器.html');
+ await page.waitForTimeout(400);
+ await page.click('#themeBtn');
+ await page.waitForTimeout(300);
+ await page.screenshot({path:'shots/light-empty-v2.png',fullPage:true});
+ await page.screenshot({path:'shots/light-hero-crop.png',clip:{x:0,y:0,width:390,height:700}});
+ await page.close();
+
+ page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
+ await page.goto('file://'+process.cwd()+'/dist/听境-高考听力考场模拟器.html');
+ await page.waitForTimeout(400);
+ await page.click('#demoBtn');
+ await page.waitForFunction(()=>!document.querySelector('#workspace').hidden,{timeout:15000});
+ await page.waitForTimeout(1500);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.waitForTimeout(300);
+ await page.screenshot({path:'shots/mobile-top-v2.png'});
+ await page.click('#helpBtn');
+ await page.waitForTimeout(300);
+ await page.screenshot({path:'shots/mobile-help-v2.png'});
+ await browser.close();
+})();

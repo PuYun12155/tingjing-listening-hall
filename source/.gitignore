@@ -1,0 +1,9 @@
+node_modules/
+build/
+dist/
+shots/
+android-tools/
+package/
+*.tgz
+*.jks
+*.keystore

@@ -1,0 +1,20 @@
+const { chromium } = require('playwright'); const fs=require('fs');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,acceptDownloads:true});
+ const errors=[]; const reqs=[]; page.on('console',m=>{if(m.type()==='error')errors.push(m.text())}); page.on('pageerror',e=>errors.push('PAGEERROR '+e.message)); page.on('request',r=>{if(!r.url().startsWith('file:')) reqs.push(r.url())});
+ await page.goto('file://'+process.cwd()+'/dist/听境-高考听力考场模拟器.html'); await page.waitForTimeout(300);
+ console.log('file input visible',await page.locator('#fileInput').isVisible());
+ await page.setInputFiles('#fileInput','/tmp/stereo-test.wav');
+ await page.waitForFunction(()=>!document.querySelector('#workspace').hidden,{timeout:15000}); await page.waitForTimeout(1500);
+ await page.click('#playBtn'); await page.waitForTimeout(700); await page.click('#playBtn'); await page.waitForTimeout(250);
+ console.log('play status',await page.locator('#statusText').textContent(),'time',await page.locator('#currentTime').textContent());
+ await page.click('#exportBtn'); await page.waitForTimeout(200);
+ await page.click('#exportStartBtn');
+ await page.waitForFunction(()=>!document.querySelector('#exportSaveLink').hidden,{timeout:120000});
+ const dlP=page.waitForEvent('download'); await page.click('#exportSaveLink'); const dl=await dlP; await dl.saveAs('/tmp/final-browser.mp3');
+ console.log('download',dl.suggestedFilename(),fs.statSync('/tmp/final-browser.mp3').size);
+ console.log('errors',errors,'external requests',reqs);
+ await page.screenshot({path:'shots/final-mobile-v2.png'});
+ await browser.close();
+})();

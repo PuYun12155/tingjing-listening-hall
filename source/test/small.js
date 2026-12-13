@@ -1,0 +1,20 @@
+const { chromium } = require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const page=await browser.newPage({viewport:{width:360,height:640},deviceScaleFactor:2});
+ const errors=[]; page.on('console',m=>{if(m.type()==='error')errors.push(m.text())}); page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));
+ await page.goto('file://'+process.cwd()+'/dist/听境-高考听力考场模拟器.html'); await page.waitForTimeout(400);
+ await page.screenshot({path:'shots/small-empty.png',fullPage:true});
+ await page.click('#demoBtn'); await page.waitForFunction(()=>!document.querySelector('#workspace').hidden,{timeout:15000}); await page.waitForTimeout(2000);
+ await page.evaluate(()=>window.scrollTo(0,0)); await page.waitForTimeout(300);
+ const overflow=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:innerWidth,body:document.body.scrollWidth}));
+ console.log('overflow',overflow);
+ console.log('transport',await page.locator('#transport').boundingBox());
+ console.log('loop visible',await page.locator('#loopBtn').isVisible());
+ await page.screenshot({path:'shots/small-workspace.png'});
+ await page.click('#exportBtn'); await page.waitForTimeout(300);
+ await page.screenshot({path:'shots/small-export.png'});
+ console.log('modal box',await page.locator('.modal-panel').boundingBox());
+ console.log('errors',errors);
+ await browser.close();
+})();

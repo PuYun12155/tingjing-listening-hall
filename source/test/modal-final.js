@@ -1,0 +1,26 @@
+const { chromium } = require('playwright'); const fs=require('fs');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const page=await browser.newPage({viewport:{width:320,height:640},deviceScaleFactor:2,acceptDownloads:true});
+ const errors=[]; page.on('console',m=>{if(m.type()==='error')errors.push(m.text())}); page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));
+ await page.goto('file://'+process.cwd()+'/dist/听境-高考听力考场模拟器.html'); await page.waitForTimeout(300);
+ await page.setInputFiles('#fileInput','/tmp/stereo-test.wav');
+ await page.waitForFunction(()=>!document.querySelector('#workspace').hidden,{timeout:15000}); await page.waitForTimeout(1200);
+ await page.click('#exportBtn'); await page.waitForTimeout(250);
+ console.log('footer in modal',await page.locator('#modalFooter').isVisible(),'body scroll',await page.locator('#modalBody').evaluate(el=>({ch:el.clientHeight,sh:el.scrollHeight,st:el.scrollTop})));
+ await page.screenshot({path:'shots/modal-footer-open.png'});
+ await page.click('#exportStartBtn');
+ await page.waitForFunction(()=>!document.querySelector('#exportSaveLink').hidden,{timeout:120000});
+ await page.waitForTimeout(400);
+ console.log('body scroll after',await page.locator('#modalBody').evaluate(el=>({ch:el.clientHeight,sh:el.scrollHeight,st:el.scrollTop})));
+ console.log('buttons',await page.locator('#modalFooter .btn').evaluateAll(els=>els.map(e=>({text:e.textContent.trim(),x:Math.round(e.getBoundingClientRect().x),y:Math.round(e.getBoundingClientRect().y),w:Math.round(e.getBoundingClientRect().width),h:Math.round(e.getBoundingClientRect().height)}))));
+ console.log('result box',await page.locator('#exportResult').boundingBox());
+ await page.screenshot({path:'shots/modal-footer-success.png'});
+ const dlP=page.waitForEvent('download'); await page.click('#exportSaveLink'); const dl=await dlP; await dl.saveAs('/tmp/modal-final.mp3');
+ await page.click('#exportCancelBtn');
+ await page.click('#helpBtn'); await page.waitForTimeout(250);
+ console.log('help footer',await page.locator('#modalFooter').isVisible(),'help body scroll',await page.locator('#modalBody').evaluate(el=>({ch:el.clientHeight,sh:el.scrollHeight})));
+ await page.screenshot({path:'shots/help-footer.png'});
+ console.log('errors',errors);
+ await browser.close();
+})();

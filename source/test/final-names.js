@@ -1,0 +1,23 @@
+const { chromium } = require('playwright'); const fs=require('fs');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const page=await browser.newPage({viewport:{width:900,height:900},acceptDownloads:true});
+ const errors=[]; page.on('console',m=>{if(m.type()==='error')errors.push(m.text())}); page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));
+ await page.goto('file://'+process.cwd()+'/dist/听境-高考听力考场模拟器.html'); await page.waitForTimeout(300);
+ await page.setInputFiles('#fileInput',['/tmp/one.wav','/tmp/two.wav']);
+ await page.waitForFunction(()=>document.querySelectorAll('.track-chip').length===2,{timeout:15000}); await page.waitForTimeout(900);
+ await page.click('#batchAllBtn'); await page.waitForTimeout(200);
+ await page.click('#exportStartBtn');
+ await page.waitForFunction(()=>!document.querySelector('#exportSaveLink').hidden,{timeout:60000});
+ const dlP=page.waitForEvent('download'); await page.click('#exportSaveLink'); const dl=await dlP; await dl.saveAs('/tmp/final-names.zip');
+ console.log('zip download',dl.suggestedFilename());
+ await page.click('#exportCancelBtn'); await page.waitForTimeout(200);
+ await page.click('#exportBtn'); await page.waitForTimeout(200);
+ console.log('single default',await page.locator('[data-export-name]').inputValue());
+ await page.click('#exportStartBtn');
+ await page.waitForFunction(()=>!document.querySelector('#exportSaveLink').hidden,{timeout:60000});
+ const dlP2=page.waitForEvent('download'); await page.click('#exportSaveLink'); const dl2=await dlP2; await dl2.saveAs('/tmp/final-single.mp3');
+ console.log('single download',dl2.suggestedFilename());
+ console.log('errors',errors);
+ await browser.close();
+})();

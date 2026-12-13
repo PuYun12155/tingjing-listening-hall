@@ -1,0 +1,26 @@
+const { chromium } = require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const page=await browser.newPage({viewport:{width:1000,height:900}});
+ const errors=[]; page.on('console',m=>{if(m.type()==='error')errors.push(m.text())}); page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));
+ await page.goto('file://'+process.cwd()+'/dist/听境-高考听力考场模拟器.html');
+ await page.waitForTimeout(400); await page.click('#demoBtn');
+ await page.waitForFunction(()=>!document.querySelector('#workspace').hidden,{timeout:15000});
+ await page.waitForTimeout(1500);
+ console.log('meta',await page.locator('#fileMeta').textContent());
+ await page.click('#helpBtn'); await page.waitForTimeout(200);
+ console.log('inert during', await page.evaluate(()=>({main:document.querySelector('#main').inert,workspace:document.querySelector('#workspace').inert,topbar:document.querySelector('.topbar').inert})));
+ await page.keyboard.press('Escape'); await page.waitForTimeout(250);
+ console.log('inert after', await page.evaluate(()=>({main:document.querySelector('#main').inert,workspace:document.querySelector('#workspace').inert,topbar:document.querySelector('.topbar').inert})));
+ await page.click('#playBtn'); await page.waitForTimeout(800);
+ console.log('time',await page.locator('#currentTime').textContent(),'status',await page.locator('#statusText').textContent());
+ await page.click('#playBtn');
+ await page.click('#exportBtn'); await page.waitForTimeout(200);
+ await page.click('#exportCancelBtn');
+ console.log('modal closed',await page.locator('#modalRoot').isHidden());
+ await page.click('#helpBtn'); await page.waitForTimeout(150);
+ await page.click('.modal-close'); await page.waitForTimeout(150);
+ console.log('help closed again',await page.locator('#modalRoot').isHidden());
+ console.log('errors',errors);
+ await browser.close();
+})();

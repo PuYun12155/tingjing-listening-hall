@@ -1,0 +1,21 @@
+const { chromium } = require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,acceptDownloads:true});
+ const errors=[]; page.on('console',m=>{if(m.type()==='error')errors.push(m.text())}); page.on('pageerror',e=>errors.push('PAGEERROR '+e.message));
+ await page.goto('file://'+process.cwd()+'/dist/听境-高考听力考场模拟器.html'); await page.waitForTimeout(400);
+ await page.click('#demoBtn'); await page.waitForFunction(()=>!document.querySelector('#workspace').hidden,{timeout:15000}); await page.waitForTimeout(1800);
+ console.log('status',await page.locator('#statusText').textContent(),'meta',await page.locator('#fileMeta').textContent());
+ await page.click('#playBtn'); await page.waitForTimeout(1200);
+ console.log('play time',await page.locator('#currentTime').textContent(),'class',await page.locator('#playBtn').getAttribute('class'));
+ await page.click('#playBtn');
+ await page.screenshot({path:'shots/final-mobile.png'});
+ await page.click('#exportBtn'); await page.waitForTimeout(250);
+ await page.click('[data-export-format="wav"]');
+ await page.click('#exportStartBtn');
+ await page.waitForFunction(()=>!document.querySelector('#exportSaveLink').hidden,{timeout:120000});
+ console.log('export result',await page.locator('#exportResultText').textContent());
+ const dlP=page.waitForEvent('download'); await page.click('#exportSaveLink'); const dl=await dlP; await dl.saveAs('/tmp/final-smoke.wav');
+ console.log('errors',errors);
+ await browser.close();
+})();

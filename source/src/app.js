@@ -2815,7 +2815,7 @@
   function openLicense() {
     const html = `
       <div class="help-section">
-        <p>听境 v1.1 · 开发者：浦允y7。听境本身不依赖任何网络服务，第三方组件与素材说明如下。</p>
+        <p>听境 v1.2 · 浦允y7 制作。听境本身不依赖任何网络服务，第三方组件与素材说明如下。</p>
       </div>
       <div class="help-section">
         <h3>lamejs · MP3 编码</h3>
@@ -2884,7 +2884,7 @@
           <li>如果导出的是 MP3，128 kbps 对听力人声已经足够；需要无损时选 WAV。</li>
           <li>处理较长音频时请保持屏幕开启，导出过程需要持续计算。</li>
         </ul>
-        <p class="help-credits" style="margin-top:12px">听境 v1.1 · 开发者：浦允y7<br>快捷键：空格播放/暂停 · A 切换原声/模拟 · L 开关循环 · 方向键移动试听起点（波形聚焦时）。<br>MP3 编码由 lamejs（LGPL-3.0）提供。示例语音由 espeak-ng 合成。</p>
+        <p class="help-credits" style="margin-top:12px">听境 v1.2 · 浦允y7 制作<br>快捷键：空格播放/暂停 · A 切换原声/模拟 · L 开关循环 · 方向键移动试听起点（波形聚焦时）。<br>MP3 编码由 lamejs（LGPL-3.0）提供。示例语音由 espeak-ng 合成。</p>
       </div>
       <div class="modal-actions">
         <button class="btn btn-primary" type="button" data-modal-close>知道了</button>
